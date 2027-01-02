@@ -46,6 +46,15 @@ cd ansible
 ansible-playbook -i inventories/zelgray.work/ playbooks/deploy.yml
 ```
 
+## Container hardening
+
+The container runs as the image's fixed non-root user (UID `10001`, set in `sources/Dockerfile`) with `cap_drop: [ALL]`, `no-new-privileges:true` and a read-only root filesystem (`lastfm_userbar_cap_drop`, `_security_opts`, `_read_only`, `_tmpfs`). The service mounts no volume and writes no file at run time (userbars are rendered in memory), so nothing is `chown`ed and `PYTHONDONTWRITEBYTECODE=1` keeps Python from trying to write `.pyc` files.
+
+- gunicorn runs with `--worker-tmp-dir=/dev/shm`: its worker heartbeat files live on Docker's tmpfs `/dev/shm`, which stays writable with a read-only root.
+- gunicorn runs with `--no-control-socket`: since gunicorn 25 it creates a control socket (for `gunicornc`) under the user's home directory, which does not exist in the image and would be read-only anyway (`Control server error: Read-only file system: '/home/app'`); nothing uses it.
+- `/tmp` is a small `noexec` tmpfs as a precaution; a smoke test in throwaway containers (this image, the same flags) rendered every page and userbar with and without it, so it is not required today.
+- No exceptions: no capability is added back and there is no other writable path.
+
 ## Notes
 
 - The Docker image is rebuilt only when rsync reports changes (`_sync.changed`).

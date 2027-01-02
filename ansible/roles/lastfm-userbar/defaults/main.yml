@@ -2,6 +2,17 @@
 lastfm_userbar_container_name: lastfm-userbar
 lastfm_userbar_image: lastfm-userbar
 lastfm_userbar_port: 8100
+
+# Container hardening: the service runs as the image's fixed non-root user
+# (UID 10001) and needs no capability; the only writable paths are /tmp and
+# /dev/shm (gunicorn's worker heartbeat files).
+lastfm_userbar_cap_drop:
+  - ALL
+lastfm_userbar_security_opts:
+  - no-new-privileges:true
+lastfm_userbar_read_only: true
+lastfm_userbar_tmpfs:
+  - /tmp:rw,noexec,nosuid,size=64m
 lastfm_userbar_app_dir: "{{ docker_volumes_directory }}/lastfm-userbar/app"
 
 docker_volumes_directory: /opt/docker

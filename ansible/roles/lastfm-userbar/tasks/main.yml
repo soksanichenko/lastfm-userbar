@@ -38,6 +38,10 @@
     state: started
     restart_policy: unless-stopped
     recreate: "{{ _sync.changed }}"
+    cap_drop: "{{ lastfm_userbar_cap_drop }}"
+    security_opts: "{{ lastfm_userbar_security_opts }}"
+    read_only: "{{ lastfm_userbar_read_only }}"
+    tmpfs: "{{ lastfm_userbar_tmpfs }}"
     networks:
       - name: "{{ docker_network }}"
     env:
